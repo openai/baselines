@@ -111,6 +111,25 @@ def test_sync_sampling_sanity(dtype, num_envs_in_series):
     assert_venvs_equal(env1, env2, num_steps=num_steps)
 
 
+def test_subproc_reset_with_pending_step():
+    shape = (3, 8)
+    num_envs = 4
+    fns = [lambda: SimpleEnv(1, shape, 'float32')] * num_envs
+    venv = SubprocVecEnv(fns, in_series=2)
+    try:
+        initial_obs = venv.reset()
+        actions = np.zeros((num_envs,) + shape, dtype='float32')
+        venv.step_async(actions)
+
+        np.testing.assert_array_equal(venv.reset(), initial_obs)
+        obs, rewards, dones, _ = venv.step(actions)
+        np.testing.assert_array_equal(obs, initial_obs)
+        np.testing.assert_array_equal(rewards, [0.5] * num_envs)
+        assert not dones.any()
+    finally:
+        venv.close()
+
+
 class SimpleEnv(gym.Env):
     """
     An environment with a pre-determined observation space

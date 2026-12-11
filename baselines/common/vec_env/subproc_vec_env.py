@@ -89,6 +89,8 @@ class SubprocVecEnv(VecEnv):
 
     def reset(self):
         self._assert_not_closed()
+        if self.waiting:
+            self.step_wait()
         for remote in self.remotes:
             remote.send(('reset', None))
         obs = [remote.recv() for remote in self.remotes]
