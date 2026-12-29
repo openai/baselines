@@ -6,8 +6,9 @@
 - also refer to the repo-wide [README.md](../../README.md#training-models)
 
 ## Files
-- `run_atari`: file used to run the algorithm.
-- `policies.py`: contains the different versions of the A2C architecture (MlpPolicy, CNNPolicy, LstmPolicy...).
-- `a2c.py`: - Model : class used to initialize the step_model (sampling) and train_model (training)
-	- learn : Main entrypoint for A2C algorithm. Train a policy with given network architecture on a given environment using a2c algorithm.
-- `runner.py`: class used to generates a batch of experiences
+
+- [run.py](../run.py) selects A2C with `--alg=a2c` and calls `learn`.
+- [a2c.py](a2c.py) implements `learn` and the `Model` used for sampling and training.
+- [runner.py](runner.py) collects batches of experience from the environment.
+- [policies.py](../common/policies.py) builds the policy with `build_policy`.
+- [models.py](../common/models.py) defines the network builders, including `mlp`, `cnn` and `lstm`.
